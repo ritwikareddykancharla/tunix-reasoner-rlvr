@@ -1,0 +1,28 @@
+services:
+  rlvr-eval:
+    build: .
+    container_name: tunix-reasoner-rlvr-eval
+    environment:
+      - WANDB_API_KEY=${WANDB_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+    volumes:
+      - ./reports:/app/reports
+      - ./checkpoints:/app/checkpoints
+    command: >
+      uv run python -m tunix_reasoner.eval.run_eval
+      --config configs/gemma2_2b_grpo.yaml
+      --reports-dir reports
+
+  rlvr-train-gemma3:
+    build: .
+    container_name: tunix-reasoner-gemma3-1b
+    profiles: ["train"]
+    volumes:
+      - ./reports:/app/reports
+      - ./checkpoints:/app/checkpoints
+    command: >
+      uv run python -m tunix_reasoner.training.grpo_trainer
+      --config configs/gemma3_1b_grpo.yaml
+      --mode cpu-sim

@@ -1,0 +1,198 @@
+{
+  "eval_split_size": 200,
+  "train_split_size": 600,
+  "dataset_summary": {
+    "tiers": {
+      "tier1_single_clause": 50,
+      "tier2_multi_criteria": 50,
+      "tier3_amended_policy": 50,
+      "tier4_missing_evidence_escalation": 50
+    },
+    "decisions": {
+      "APPROVE": 75,
+      "DENY": 75,
+      "ESCALATE": 50
+    },
+    "domains": {
+      "cardiac_advanced_imaging": 67,
+      "neurologic_infusion_therapy": 67,
+      "genomic_molecular_diagnostics": 66
+    }
+  },
+  "training_steps": 64,
+  "group_size": 8,
+  "frontier_live_api": false,
+  "artifacts": {
+    "training_curves_svg": "reports/training_curves.svg",
+    "cost_latency_pareto_svg": "reports/cost_latency_pareto.svg",
+    "telemetry_jsonl": "reports/training_telemetry.jsonl"
+  },
+  "models": [
+    {
+      "model_key": "base_gemma2_2b",
+      "display_name": "Base Gemma 2 2B (Un-tuned)",
+      "category": "base_slm",
+      "num_cases": 200,
+      "overall_accuracy": 0.4,
+      "tier1_accuracy": 0.8,
+      "tier2_accuracy": 0.58,
+      "tier3_amendment_accuracy": 0.14,
+      "tier4_escalation_accuracy": 0.08,
+      "format_compliance": 0.575,
+      "citation_grounding_score": -0.0874,
+      "citation_hallucination_rate": 0.115,
+      "tier4_confident_false_denial_rate": 0.2,
+      "tier4_any_false_denial_rate": 0.32,
+      "mean_brier_error": 0.564,
+      "mean_composite_reward": -0.1876,
+      "mean_completion_tokens": 247.7,
+      "latency_ms_per_decision": 51.16,
+      "cost_usd_per_1k_decisions": 0.0667,
+      "active_reward_terms": [],
+      "curriculum_enabled": false
+    },
+    {
+      "model_key": "rlvr_gemma2_2b_full",
+      "display_name": "RLVR Gemma 2 2B (Full Composite + Curriculum)",
+      "category": "rlvr_full",
+      "num_cases": 200,
+      "overall_accuracy": 0.985,
+      "tier1_accuracy": 1.0,
+      "tier2_accuracy": 0.98,
+      "tier3_amendment_accuracy": 0.98,
+      "tier4_escalation_accuracy": 0.98,
+      "format_compliance": 0.99,
+      "citation_grounding_score": 0.9708,
+      "citation_hallucination_rate": 0.005,
+      "tier4_confident_false_denial_rate": 0.0,
+      "tier4_any_false_denial_rate": 0.0,
+      "mean_brier_error": 0.0602,
+      "mean_composite_reward": 1.4363,
+      "mean_completion_tokens": 263.3,
+      "latency_ms_per_decision": 53.49,
+      "cost_usd_per_1k_decisions": 0.0688,
+      "active_reward_terms": [
+        "format_schema",
+        "grounded_citation",
+        "adjudication_accuracy",
+        "calibration_penalty",
+        "length_guard"
+      ],
+      "curriculum_enabled": true
+    },
+    {
+      "model_key": "ablation_no_calibration",
+      "display_name": "Ablation: RLVR w/o Calibration Penalty",
+      "category": "ablation",
+      "num_cases": 200,
+      "overall_accuracy": 0.985,
+      "tier1_accuracy": 1.0,
+      "tier2_accuracy": 0.98,
+      "tier3_amendment_accuracy": 0.98,
+      "tier4_escalation_accuracy": 0.98,
+      "format_compliance": 0.995,
+      "citation_grounding_score": 0.9769,
+      "citation_hallucination_rate": 0.01,
+      "tier4_confident_false_denial_rate": 0.02,
+      "tier4_any_false_denial_rate": 0.02,
+      "mean_brier_error": 0.0659,
+      "mean_composite_reward": 1.4236,
+      "mean_completion_tokens": 259.6,
+      "latency_ms_per_decision": 52.94,
+      "cost_usd_per_1k_decisions": 0.0683,
+      "active_reward_terms": [
+        "format_schema",
+        "grounded_citation",
+        "adjudication_accuracy",
+        "length_guard"
+      ],
+      "curriculum_enabled": true
+    },
+    {
+      "model_key": "ablation_outcome_only",
+      "display_name": "Ablation: Outcome-Only RLVR",
+      "category": "ablation",
+      "num_cases": 200,
+      "overall_accuracy": 0.99,
+      "tier1_accuracy": 1.0,
+      "tier2_accuracy": 0.98,
+      "tier3_amendment_accuracy": 1.0,
+      "tier4_escalation_accuracy": 0.98,
+      "format_compliance": 1.0,
+      "citation_grounding_score": 0.5381,
+      "citation_hallucination_rate": 0.21,
+      "tier4_confident_false_denial_rate": 0.02,
+      "tier4_any_false_denial_rate": 0.02,
+      "mean_brier_error": 0.0628,
+      "mean_composite_reward": 1.2163,
+      "mean_completion_tokens": 302.3,
+      "latency_ms_per_decision": 59.34,
+      "cost_usd_per_1k_decisions": 0.0743,
+      "active_reward_terms": [
+        "adjudication_accuracy"
+      ],
+      "curriculum_enabled": true
+    },
+    {
+      "model_key": "ablation_no_curriculum",
+      "display_name": "Ablation: RLVR w/o Curriculum",
+      "category": "ablation",
+      "num_cases": 200,
+      "overall_accuracy": 0.975,
+      "tier1_accuracy": 1.0,
+      "tier2_accuracy": 0.94,
+      "tier3_amendment_accuracy": 0.98,
+      "tier4_escalation_accuracy": 0.98,
+      "format_compliance": 0.99,
+      "citation_grounding_score": 0.9738,
+      "citation_hallucination_rate": 0.005,
+      "tier4_confident_false_denial_rate": 0.0,
+      "tier4_any_false_denial_rate": 0.0,
+      "mean_brier_error": 0.0618,
+      "mean_composite_reward": 1.4176,
+      "mean_completion_tokens": 263.7,
+      "latency_ms_per_decision": 53.55,
+      "cost_usd_per_1k_decisions": 0.0689,
+      "active_reward_terms": [
+        "format_schema",
+        "grounded_citation",
+        "adjudication_accuracy",
+        "calibration_penalty",
+        "length_guard"
+      ],
+      "curriculum_enabled": false
+    },
+    {
+      "model_key": "frontier_llm_reference",
+      "display_name": "Frontier LLM Reference (Sonnet-4 / GPT-4o class)",
+      "category": "frontier_reference",
+      "num_cases": 200,
+      "overall_accuracy": 0.945,
+      "tier1_accuracy": 0.96,
+      "tier2_accuracy": 1.0,
+      "tier3_amendment_accuracy": 0.92,
+      "tier4_escalation_accuracy": 0.9,
+      "format_compliance": 0.995,
+      "citation_grounding_score": 0.9619,
+      "citation_hallucination_rate": 0.01,
+      "tier4_confident_false_denial_rate": 0.02,
+      "tier4_any_false_denial_rate": 0.08,
+      "mean_brier_error": 0.0602,
+      "mean_composite_reward": 1.3458,
+      "mean_completion_tokens": 282.4,
+      "latency_ms_per_decision": 960.3,
+      "cost_usd_per_1k_decisions": 5.835,
+      "active_reward_terms": [
+        "prompted_frontier_baseline"
+      ],
+      "curriculum_enabled": false
+    }
+  ],
+  "headline_gains": {
+    "accuracy_gain_vs_base_pp": 58.5,
+    "tier3_amendment_gain_pp": 84.0,
+    "tier4_false_denial_reduction_pp": 20.0,
+    "cost_reduction_vs_frontier_x": 84.8,
+    "latency_speedup_vs_frontier_x": 18.0
+  }
+}

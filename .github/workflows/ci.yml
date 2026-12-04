@@ -1,0 +1,43 @@
+name: CI — RLVR Unit Tests, Ablation Checks & 200-Case Eval
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.12"
+
+      - name: Sync dependencies
+        run: uv sync --extra dev
+
+      - name: Lint with Ruff
+        run: uv run ruff check src tests
+
+      - name: Run full pytest suite (data, rewards, curriculum, GRPO, checkpointing, eval)
+        run: uv run pytest -v
+
+      - name: Verify deterministic dataset generation & zero-PHI compliance
+        run: uv run python -m tunix_reasoner.data.generator --output-dir data
+
+      - name: Verify reproducible 200-case evaluation & reward ablations
+        run: |
+          uv run python -m tunix_reasoner.eval.run_eval --config configs/gemma2_2b_grpo.yaml --reports-dir reports
+          uv run python -c "
+          import json
+          s = json.load(open('reports/eval_summary.json'))
+          assert s['eval_split_size'] == 200
+          by_key = {m['model_key']: m for m in s['models']}
+          assert by_key['rlvr_gemma2_2b_full']['overall_accuracy'] > by_key['base_gemma2_2b']['overall_accuracy']
+          assert by_key['rlvr_gemma2_2b_full']['tier4_confident_false_denial_rate'] < by_key['base_gemma2_2b']['tier4_confident_false_denial_rate']
+          print('CI 200-case RLVR regression gate PASSED.')
+          "

@@ -1,0 +1,69 @@
+experiment_name: gemma2_2b_ablation_no_calibration
+mode: cpu-sim
+train_data_path: data/policy_criteria_train_600.jsonl
+eval_data_path: data/policy_criteria_eval_200.jsonl
+
+model:
+  model_id: google/gemma-2-2b-it
+  tokenizer_id: google/gemma-2-2b-it
+  lora_rank: 16
+  lora_alpha: 32
+  max_prompt_tokens: 768
+  max_completion_tokens: 384
+  dtype: bfloat16
+  mesh_shape: [1, 4]
+
+grpo:
+  num_steps: 64
+  batch_size: 8
+  group_size: 8
+  learning_rate: 0.032
+  kl_beta: 0.45
+  clip_eps: 0.20
+  advantage_eps: 1.0e-8
+  max_grad_norm: 1.0
+  weight_decay: 1.0e-4
+  temperature: 1.0
+  seed: 2026
+
+reward:
+  enable_format_reward: true
+  enable_citation_reward: true
+  enable_adjudication_reward: true
+  enable_calibration_reward: false
+  enable_length_guard: true
+  weight_format: 0.25
+  weight_citation: 0.30
+  weight_adjudication: 0.45
+  weight_calibration: 0.0
+  high_confidence_threshold: 0.75
+  confident_false_denial_penalty: -1.5
+  uncertain_false_denial_penalty: -0.75
+  missing_evidence_escalate_reward: 1.0
+  wrong_approve_on_missing_penalty: -1.0
+  max_preferred_tokens: 320
+  length_penalty_per_100_excess: 0.18
+
+curriculum:
+  enabled: true
+  window_size: 6
+  min_steps_per_stage: 6
+  format_advance_threshold: 0.85
+  format_backoff_threshold: 0.68
+  kl_advance_ceiling: 0.35
+  kl_backoff_threshold: 0.65
+  max_mean_tokens: 340.0
+  adaptive_kl_scale_on_backoff: 1.35
+
+checkpoint:
+  checkpoint_dir: checkpoints/ablation_no_calibration
+  save_interval: 24
+  max_to_keep: 2
+  use_orbax_if_available: true
+
+wandb:
+  enabled: false
+  project: tunix-reasoner-rlvr
+  run_name: gemma2-2b-ablation-no-calibration
+  telemetry_jsonl_path: reports/telemetry_ablation_no_cal.jsonl
+  curves_svg_path: reports/curves_ablation_no_cal.svg

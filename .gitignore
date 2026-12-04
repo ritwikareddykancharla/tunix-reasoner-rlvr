@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local artifacts & checkpoints (keep reports/ and data/ splits tracked for reproducibility)
+checkpoints/
+wandb/
+.env
+.env.local
+*.log
+.DS_Store
