@@ -1,6 +1,12 @@
 # `tunix-reasoner-rlvr` — Verifiable-Reward RL (GRPO/RLVR) for Policy-Reasoning SLMs
 
+**[Live Interactive Demo](https://ritwikareddykancharla.github.io/tunix-reasoner-rlvr/)** · **[Architecture Details](ARCHITECTURE.md)** · **[Editable Excalidraw](docs/architecture.excalidraw)**
+
 A modular, reproducible **Group Relative Policy Optimization with Verifiable Rewards (GRPO / RLVR)** post-training pipeline for clinical & healthcare coverage policy-reasoning Small Language Models (**Gemma 2 2B** & **Gemma 3 1B**), engineered for **JAX/Flax + Google Tunix** with full offline CPU micro-training parity.
+
+![Architecture Diagram](docs/architecture.svg)
+
+> Open the interactive **[RLVR Experiment & Ablation Dashboard](https://ritwikareddykancharla.github.io/tunix-reasoner-rlvr/)** to compare all 6 model/ablation runs, inspect Tier 1–4 accuracy, and test the **Composite Programmatic Reward Calculator** live — or edit [`docs/architecture.excalidraw`](docs/architecture.excalidraw) directly in [excalidraw.com](https://excalidraw.com).
 
 - **Zero PHI by construction**: 100% synthetic clinical coverage criteria across 6 healthcare policy domains and 4 curriculum difficulty tiers, enforced by a HIPAA Safe Harbor regex/lexical guard (`assert_zero_phi`).
 - **Strictly decoupled programmatic rewards**: Four deterministic verifiers (`format_schema_reward`, `grounded_citation_reward`, `adjudication_accuracy_reward`, `calibration_penalty`) plus a soft length-hacking guard, toggleable via YAML/CLI (`RewardConfig`) without touching a single line of the training loop.

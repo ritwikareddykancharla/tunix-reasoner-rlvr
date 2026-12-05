@@ -1,5 +1,9 @@
 # Architecture — `tunix-reasoner-rlvr`
 
+**[Live Interactive Demo](https://ritwikareddykancharla.github.io/tunix-reasoner-rlvr/)** · **[Editable Excalidraw](docs/architecture.excalidraw)**
+
+![Architecture Diagram](docs/architecture.svg)
+
 `tunix-reasoner-rlvr` is a strictly modular **Verifiable-Reward Reinforcement Learning (GRPO/RLVR)** post-training pipeline for clinical & healthcare coverage policy-reasoning Small Language Models (**Gemma 2 2B** / **Gemma 3 1B**) designed for **JAX/Flax + Google Tunix** with full local CPU micro-training parity.
 
 Its core architectural invariant is **strict separation between programmatic reward verification and the GRPO optimization loop**: toggling or re-weighting any reward function (`RewardConfig`) or curriculum stage (`CurriculumConfig`) happens declaratively in YAML/CLI without touching a single line of `grpo_trainer.py`.

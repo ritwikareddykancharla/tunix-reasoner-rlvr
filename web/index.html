@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>tunix-reasoner-rlvr — GRPO / RLVR Experiment &amp; Ablation Dashboard</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <h1><code>tunix-reasoner-rlvr</code> — GRPO / RLVR Experiment Dashboard</h1>
+          <p>
+            Verifiable-Reward RL (JAX/Flax + Google Tunix) for Clinical Policy-Reasoning SLMs (Gemma 2 2B / Gemma 3 1B)
+          </p>
+        </div>
+        <div class="status-pills">
+          <span class="pill ok">Zero-PHI Verified</span>
+          <span class="pill">600 Train / 200 Eval</span>
+          <span class="pill">GRPO: B=8 • G=8 • β<sub>KL</sub>=0.45</span>
+          <a
+            class="pill link-pill"
+            href="https://github.com/ritwikareddykancharla/tunix-reasoner-rlvr"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GitHub Repo ↗
+          </a>
+        </div>
+      </header>
+
+      <section class="kpi-grid" aria-label="Headline RLVR Metrics">
+        <div class="card kpi-card">
+          <div class="kpi-label">Held-Out pass@1 Accuracy</div>
+          <div class="kpi-value green">98.5%</div>
+          <div class="kpi-sub">+58.5 pp vs Base Gemma 2 2B (40.0%)</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Tier-4 Confident False-Denial</div>
+          <div class="kpi-value green">0.0%</div>
+          <div class="kpi-sub">Eliminated from 20.0% Base (2.0% Frontier)</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Latency Speedup vs Frontier</div>
+          <div class="kpi-value accent">18.0×</div>
+          <div class="kpi-sub">53.5 ms vs 960.3 ms / decision</div>
+        </div>
+        <div class="card kpi-card">
+          <div class="kpi-label">Unit Cost Reduction vs Frontier</div>
+          <div class="kpi-value purple">84.8×</div>
+          <div class="kpi-sub">$0.069 vs $5.835 per 1,000 decisions</div>
+        </div>
+      </section>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="ablation" role="tab" aria-selected="true">
+          1. 6-Way Model &amp; Ablation Explorer
+        </button>
+        <button class="tab-btn" data-tab="reward" role="tab" aria-selected="false">
+          2. Live Composite Reward Calculator
+        </button>
+        <button class="tab-btn" data-tab="curves" role="tab" aria-selected="false">
+          3. Training Curves &amp; Pareto Frontier
+        </button>
+        <button class="tab-btn" data-tab="architecture" role="tab" aria-selected="false">
+          4. Excalidraw Architecture Diagram
+        </button>
+      </nav>
+
+      <!-- TAB 1: 6-WAY ABLATION & PER-TIER EXPLORER -->
+      <main id="tab-ablation" class="tab-panel active">
+        <div class="grid-2">
+          <section class="card">
+            <div class="section-head">
+              <h2>Interactive Head-to-Head Model Comparator</h2>
+              <span class="muted small">200 Held-Out Cases (50 per Curriculum Tier)</span>
+            </div>
+            <div class="compare-selectors">
+              <div class="field">
+                <label for="model-a-select">Primary Model (A)</label>
+                <select id="model-a-select"></select>
+              </div>
+              <div class="field">
+                <label for="model-b-select">Comparison Model (B)</label>
+                <select id="model-b-select"></select>
+              </div>
+            </div>
+            <div id="tier-chart" class="tier-chart"></div>
+            <div id="compare-callout" class="callout-box"></div>
+          </section>
+
+          <section class="card">
+            <div class="section-head">
+              <h2>Safety, Grounding &amp; Unit Economics Breakdown</h2>
+              <span class="muted small">Measured from <code>reports/eval_summary.json</code></span>
+            </div>
+            <div id="metric-compare-grid" class="metric-compare-grid"></div>
+          </section>
+        </div>
+
+        <section class="card" style="margin-top: 18px">
+          <div class="section-head">
+            <h2>Full 6-Way Model &amp; Reward Ablation Table</h2>
+            <span class="muted small">Click any row to load it as Comparison Model (B)</span>
+          </div>
+          <div class="table-wrap">
+            <table id="ablation-table">
+              <thead>
+                <tr>
+                  <th>Model / Configuration</th>
+                  <th>Overall Acc</th>
+                  <th>T3 Amend</th>
+                  <th>T4 Escalate</th>
+                  <th>Format Valid</th>
+                  <th>Citation Score</th>
+                  <th>Halluc. Rate</th>
+                  <th>T4 False-Deny</th>
+                  <th>Brier ↓</th>
+                  <th>Comp. Reward ↑</th>
+                  <th>Tokens</th>
+                  <th>Latency</th>
+                  <th>Cost / 1k</th>
+                </tr>
+              </thead>
+              <tbody id="ablation-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <!-- TAB 2: LIVE COMPOSITE PROGRAMMATIC REWARD CALCULATOR -->
+      <main id="tab-reward" class="tab-panel">
+        <div class="grid-2">
+          <section class="card">
+            <h2>1. Select Zero-PHI Case &amp; Model Output</h2>
+            <div class="field">
+              <label for="case-select">Synthetic Clinical Coverage Case (from eval split)</label>
+              <select id="case-select"></select>
+            </div>
+            <div id="case-context-box" class="context-box"></div>
+
+            <div class="field" style="margin-top: 12px">
+              <label>Quick Output Presets (Test RLVR Safety &amp; Failure Modes)</label>
+              <div id="output-presets" class="preset-row"></div>
+            </div>
+
+            <div class="row-inline">
+              <div class="field">
+                <label for="quick-decision">Override Predicted Decision</label>
+                <select id="quick-decision">
+                  <option value="ESCALATE">ESCALATE</option>
+                  <option value="APPROVE">APPROVE</option>
+                  <option value="DENY">DENY</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="quick-confidence">
+                  Override Model Confidence: <strong id="confidence-val" class="mono">0.72</strong>
+                </label>
+                <input id="quick-confidence" type="range" min="0" max="1" step="0.01" value="0.72" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="completion-json">Raw Model Completion JSON (Editable Live)</label>
+              <textarea id="completion-json" rows="11" class="mono"></textarea>
+            </div>
+          </section>
+
+          <section class="card">
+            <h2>2. Declarative RewardConfig Toggles &amp; Live Verifier Breakdown</h2>
+            <p class="muted small" style="margin-top: 0">
+              Matches <code>src/tunix_reasoner/rewards/</code> verbatim — toggle any verifier on/off
+              to reproduce the exact YAML ablations live.
+            </p>
+
+            <div class="toggle-grid">
+              <label class="toggle-item">
+                <input type="checkbox" id="chk-format" checked />
+                <span>Format Schema</span>
+                <span class="mono muted">w=0.25</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="chk-citation" checked />
+                <span>Verbatim Citation</span>
+                <span class="mono muted">w=0.30</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="chk-adjudication" checked />
+                <span>Adjudication Match</span>
+                <span class="mono muted">w=0.45</span>
+              </label>
+              <label class="toggle-item highlight-red">
+                <input type="checkbox" id="chk-calibration" checked />
+                <span>Asymmetric Calibration (-1.5)</span>
+                <span class="mono muted">w=0.50</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="chk-length" checked />
+                <span>Length-Hacking Guard (&gt;320 tok)</span>
+                <span class="mono muted">-0.18/100</span>
+              </label>
+            </div>
+
+            <div id="safety-alert" class="safety-alert hidden"></div>
+
+            <div class="total-reward-banner">
+              <div>
+                <div class="kpi-label">Composite Programmatic Reward (R<sub>total</sub>)</div>
+                <div class="muted small">
+                  R<sub>total</sub> = Σ(w<sub>k</sub> · R<sub>k</sub>) − P<sub>length</sub>
+                </div>
+              </div>
+              <div id="total-reward-score" class="total-score mono">+1.4500</div>
+            </div>
+
+            <div id="reward-breakdown-cards" class="breakdown-grid"></div>
+            <div id="verifier-diagnostics" class="audit-box"></div>
+          </section>
+        </div>
+      </main>
+
+      <!-- TAB 3: TRAINING CURVES & PARETO FRONTIER -->
+      <main id="tab-curves" class="tab-panel">
+        <div class="stack-gap">
+          <section class="card">
+            <div class="section-head">
+              <h2>GRPO / RLVR Training Telemetry (64 Steps • Dynamic Multi-Domain Curriculum)</h2>
+              <span class="pill ok">Orbax Checkpointing + W&amp;B Telemetry</span>
+            </div>
+            <div class="svg-frame">
+              <img src="./assets/training_curves.svg" alt="GRPO RLVR Training Curves" />
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="section-head">
+              <h2>Accuracy vs. Unit Cost &amp; Latency Pareto Frontier</h2>
+              <span class="pill">84.8× Cheaper • 18.0× Faster than Frontier LLM</span>
+            </div>
+            <div class="svg-frame">
+              <img src="./assets/cost_latency_pareto.svg" alt="Cost and Latency Pareto Frontier" />
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <!-- TAB 4: ARCHITECTURE DIAGRAM -->
+      <main id="tab-architecture" class="tab-panel">
+        <section class="card">
+          <div class="section-head">
+            <h2>System Architecture — JAX/Flax + Google Tunix GRPO / RLVR Pipeline</h2>
+            <div class="status-pills">
+              <a
+                class="pill link-pill"
+                href="https://github.com/ritwikareddykancharla/tunix-reasoner-rlvr/blob/main/docs/architecture.excalidraw"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Editable Excalidraw ↗
+              </a>
+              <a
+                class="pill link-pill"
+                href="https://github.com/ritwikareddykancharla/tunix-reasoner-rlvr/blob/main/ARCHITECTURE.md"
+                target="_blank"
+                rel="noreferrer"
+              >
+                ARCHITECTURE.md ↗
+              </a>
+            </div>
+          </div>
+          <div class="svg-frame">
+            <img src="./assets/architecture.svg" alt="tunix-reasoner-rlvr Excalidraw Architecture Diagram" />
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
